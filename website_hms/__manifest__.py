@@ -2,7 +2,7 @@
 {
     "name": "YK Hospital Website Portal",
     "summary": "Premium hospital website and patient portal for hospital_yk",
-    "version": "18.0.4.0.0",
+    "version": "18.0.4.1.0",
     "author": "Yusuf Khan",
     "license": "LGPL-3",
     "category": "Healthcare/Website",

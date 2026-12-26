@@ -5,16 +5,27 @@ from odoo import api, fields, models
 class HrEmployeeFlags(models.Model):
     _inherit = "hr.employee"
 
+    # One source of truth: hospital_yk's "Hospital Role" field (technical name
+    # employee_ids) on the employee form. The back-office Doctor dropdown uses
+    # it, and these flags follow it, so the website shows the same doctors.
     is_doctor = fields.Boolean(
         string='Is Doctor',
-        default=False,
-        help='Mark this employee as a licensed medical doctor visible in the appointment booking dropdown.',
+        compute='_compute_staff_flags',
+        store=True,
+        help='Set automatically when Hospital Role is Doctor. Doctors are shown in the website booking dropdown.',
     )
     is_nurse = fields.Boolean(
         string='Is Nurse',
-        default=False,
-        help='Mark this employee as a registered nurse.',
+        compute='_compute_staff_flags',
+        store=True,
+        help='Set automatically when Hospital Role is Nurse.',
     )
+
+    @api.depends('employee_ids')
+    def _compute_staff_flags(self):
+        for employee in self:
+            employee.is_doctor = employee.employee_ids == 'doctor'
+            employee.is_nurse = employee.employee_ids == 'nurse'
 
 
 class HospitalPatientPortal(models.Model):
