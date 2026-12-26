@@ -13,9 +13,9 @@ I built a public hospital page and a logged-in self-service area on the Odoo web
 - **Personal dashboard `/hospital/dashboard`:** shows your patient and appointment counts, upcoming and confirmed visits, and recent records.
 - **Admin dashboard `/hospital/dashboard/admin`:** shows totals for all patients and appointments, counts by status, and recent and upcoming lists. It is for Odoo administrators only; other users are redirected.
 - **My Patients:** a list with search by name, reference or mobile. Create, edit and delete with server-side checks: name, gender and mobile are required, and guardian relation must be valid. A patient with appointments cannot be deleted.
-- **My Appointments:** book with patient, date and time, doctor, priority and notes. Patients are limited to your own account, and the doctor list shows only employees flagged as doctors. You can edit appointments, and delete them under hospital_yk's rule (draft or cancelled only).
+- **My Appointments:** book with patient, date and time, doctor, priority and notes. Patients are limited to your own account, and the doctor list shows only employees whose Hospital Role is Doctor (the same list as the back office). You can edit appointments, and delete them under hospital_yk's rule (draft or cancelled only).
 - **Ownership:** a new "Portal Owner" field on patients and appointments. An appointment takes its owner from the patient. Record rules limit portal users to records they own, and administrators can open any record.
-- **Doctor and nurse flags:** adds `is_doctor` and `is_nurse` to employees, and fills in patient and appointment references from the hospital_yk sequences on create.
+- **Doctor and nurse flags:** adds `is_doctor` and `is_nurse` to employees. They are set automatically from hospital_yk's Hospital Role (Doctor or Nurse), so there is one place to mark a doctor. It also fills in patient and appointment references from the hospital_yk sequences on create.
 - **Front-end touches:** flash messages that fade out, confirm dialogs before delete, and active menu highlighting (custom CSS and JS in `web.assets_frontend`).
 - **Install hook:**
   - makes sure the flag columns exist;
@@ -50,12 +50,14 @@ Python, Odoo ORM (model inheritance, `create` overrides), HTTP controllers, QWeb
 
 ## Install
 
-Odoo 18.0 (manifest version `18.0.4.0.0`).
+Odoo 18.0 (manifest version `18.0.4.1.0`).
 
 1. Install [hospital_yk](https://github.com/Yusufi8/hospital_yk) first.
 2. Copy the `website_hms` folder into your Odoo addons path and restart Odoo.
 3. Apps > Update Apps List, search "YK Hospital Website Portal", and click Install.
-4. Mark your doctors by setting `is_doctor` on their employee records. The field is not on the employee form yet, so use developer mode or an import.
+4. Mark your doctors: Employees > open the employee > set **Hospital Role** to Doctor (the field comes from hospital_yk). They then appear in the website booking list and in the back-office Doctor list.
+
+Upgrading from 18.0.4.0.0: employees that had `is_doctor` (or `is_nurse`) ticked and no Hospital Role get Hospital Role Doctor (or Nurse), so nobody drops out of the booking list.
 
 Depends on: base, web, hospital_yk, hr, website, portal.
 
