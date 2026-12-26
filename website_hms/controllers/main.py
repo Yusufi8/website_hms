@@ -29,13 +29,14 @@ def _is_authenticated():
 
 
 def _is_hms_admin():
+    """Odoo administrators see and manage every hospital record on the website.
+
+    hospital_yk defines no security groups of its own, so this uses Odoo's
+    standard Settings / Administration rights.
+    """
     try:
         user = request.env.user
-        return (
-            user._is_admin()
-            or user.has_group("hospital_yk.group_hms_admin")
-            or user.has_group("base.group_system")
-        )
+        return user._is_admin() or user.has_group("base.group_system")
     except Exception:
         return False
 
